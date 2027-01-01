@@ -7,10 +7,28 @@ import org.springframework.stereotype.Service;
 @Service
 public class ClickAnalyticsConsumer {
 
+    private final ClickEventProcessingService processingService;
+
+    public ClickAnalyticsConsumer(
+            ClickEventProcessingService processingService) {
+
+        this.processingService = processingService;
+    }
+
     @KafkaListener(topics = "url-clicks")
     public void consume(ClickEvent event) {
 
-        System.out.println("Received click event!");
+        boolean isNew =
+                processingService.processIfNew(event.getEventId());
+
+        if (!isNew) {
+            System.out.println(
+                    "Duplicate event ignored: " + event.getEventId()
+            );
+            return;
+        }
+
+        System.out.println("Received new click event!");
         System.out.println("Event ID: " + event.getEventId());
         System.out.println("Short Code: " + event.getShortCode());
         System.out.println("Clicked At: " + event.getClickedAt());

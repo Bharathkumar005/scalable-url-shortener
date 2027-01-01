@@ -17,13 +17,16 @@ public class OutboxPublisher {
 
     private final OutboxEventRepository outboxEventRepository;
     private final ClickEventProducer clickEventProducer;
+    private final OutboxStatusService outboxStatusService;
 
     public OutboxPublisher(
             OutboxEventRepository outboxEventRepository,
-            ClickEventProducer clickEventProducer) {
+            ClickEventProducer clickEventProducer,
+            OutboxStatusService outboxStatusService) {
 
         this.outboxEventRepository = outboxEventRepository;
         this.clickEventProducer = clickEventProducer;
+        this.outboxStatusService = outboxStatusService;
     }
 
     @Scheduled(fixedDelay = 5000)
@@ -45,7 +48,7 @@ public class OutboxPublisher {
             try {
                 clickEventProducer.publish(clickEvent).get();
 
-                markAsPublished(event);
+                outboxStatusService.markAsPublished(event);
 
                 System.out.println(
                         "Published click event: " + event.getEventId()
